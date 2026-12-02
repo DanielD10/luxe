@@ -6,7 +6,7 @@ import Matchmaker from "@/components/Matchmaker";
 import { cards } from "@/lib/cards";
 import { destinations } from "@/lib/destinations";
 import { PROMISES } from "@/lib/content";
-import { perksValue } from "@/lib/travel";
+import { perksValue, accredited } from "@/lib/travel";
 import { site } from "@/lib/site";
 
 const HERO = ["maldives", "santorini", "kyoto", "patagonia", "amalfi-coast", "cape-town"];
@@ -28,7 +28,8 @@ export default function Home() {
         slides={slides}
         intro={
           <p>
-            {destinations.length} places worth the flight, chosen and checked. One all-in price, perks worth hundreds at no extra cost, and a
+            {destinations.length} places worth the flight, chosen and checked.{" "}
+            {accredited() ? "One all-in price, perks worth hundreds at no extra cost, and a" : "One all-in price, no booking fee, and a"}{" "}
             real person from first idea to flight home.
           </p>
         }
@@ -62,8 +63,19 @@ export default function Home() {
         <div className="section-head">
           <h2 id="perks-title">Same price. More trip.</h2>
           <p>
-            You pay the hotel&rsquo;s public rate or less, the same you&rsquo;d see on Expedia. Booking through LUXE adds these at partner hotels,
-            worth about ${perksValue(5).toLocaleString("en-US")} on a five-night stay.
+            {perksValue(5) !== null ? (
+              <>
+                You pay the hotel&rsquo;s public rate, the same you&rsquo;d see on Expedia. Booking through LUXE adds these at partner
+                hotels, worth about ${perksValue(5)!.toLocaleString("en-US")} on a five-night stay.
+              </>
+            ) : (
+              <>
+                You pay the hotel&rsquo;s public rate, the same you&rsquo;d see on Expedia. The difference an advisor makes is what comes
+                with the room: at hotels in a preferred-partner program, a booking placed by an affiliated advisor is where amenities like
+                these come from. LUXE is building that affiliation now, so treat them as what we&rsquo;re working toward, not what we can
+                put on your booking today.
+              </>
+            )}
           </p>
         </div>
         <div className="perks">

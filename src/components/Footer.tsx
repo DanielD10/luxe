@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { accredited } from "@/lib/program";
 import { site } from "@/lib/site";
 import { REGIONS } from "@/lib/destinations";
 import { UNSPLASH_HOME } from "@/lib/photos";
@@ -14,7 +15,8 @@ export default function Footer() {
               LUXE
             </Link>
             <p style={{ marginTop: 14, maxWidth: "36ch" }}>
-              Places worth the flight. Advisor-booked luxury travel with honest all-in prices and perks at no extra cost.
+              Places worth the flight. Advisor-booked luxury travel with honest all-in prices and{" "}
+              {accredited() ? "perks at no extra cost." : "a real person on every trip."}
             </p>
             {site.email ? (
               <p style={{ marginTop: 12 }}>
