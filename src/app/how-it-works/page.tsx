@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "How LUXE prices, books and looks after your trip: public rates or better, perks at no extra cost, and one advisor from first idea to flight home.",
+  description: "How LUXE prices, books and looks after your trip: the hotel's public rate with no booking fee, and one advisor from first idea to flight home.",
   alternates: { canonical: "/how-it-works" },
 };
 
@@ -56,13 +56,28 @@ export default function HowItWorks() {
           <div className="prose">
             <p>
               Hotels, cruise lines and tour operators pay advisors a commission, the same way they pay booking sites. That&rsquo;s how LUXE is
-              paid. Your nightly rate is the hotel&rsquo;s public rate or a better one we&rsquo;ve negotiated, never a marked-up one.
+              paid. Your nightly rate is the hotel&rsquo;s public rate, never a marked-up one.
             </p>
-            <p>
-              Booking through an advisor at partner hotels adds perks the hotel provides: breakfast for two each day, a property credit, and
-              an upgrade, early check-in and late checkout when available. On a five-night stay those are worth about $
-              {perksValue(5).toLocaleString("en-US")}, valuing breakfast at $60 a day and the credit at $100.
-            </p>
+            {perksValue(5) !== null ? (
+              <p>
+                Booking through an advisor at partner hotels adds perks the hotel provides: breakfast for two each day, a property credit,
+                and an upgrade, early check-in and late checkout when available. On a five-night stay those are worth about $
+                {perksValue(5)!.toLocaleString("en-US")}, valuing breakfast at $60 a day and the credit at $100.
+              </p>
+            ) : (
+              <>
+                <p>
+                  There is a second thing advisors are paid for, and it is the one worth understanding. Hotels run preferred-partner
+                  programs — Virtuoso, Signature, Marriott STARS, Four Seasons Preferred Partner — and a booking that arrives through an
+                  affiliated advisor carries amenities the same room booked on Expedia does not: breakfast for two, a property credit, an
+                  upgrade when one is free. The hotel pays for them out of its own margin to win the booking.
+                </p>
+                <p>
+                  LUXE does not hold that affiliation yet, so we are not going to put a number on amenities we cannot add to your
+                  booking. When the affiliation is in place this page will say so plainly, with the program named and the value shown.
+                </p>
+              </>
+            )}
             <p>
               Some tour links on destination pages may earn us a referral fee from the tour company. It never changes what you pay.
             </p>

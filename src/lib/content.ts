@@ -1,5 +1,7 @@
 /** Shared marketing content: the promises, each tied to a public source. */
 
+import { accredited } from "./program";
+
 export const PROMISES = [
   {
     stat: "Total",
@@ -57,19 +59,44 @@ export const PROMISES = [
   },
 ];
 
+/*
+ * The amenity answers below are written twice. Which pair ships is
+ * decided by whether LUXE actually holds a preferred-partner
+ * affiliation — see lib/program.ts. An FAQ is where a traveler goes
+ * to check a claim before they commit, so it is the last place to
+ * describe something the booking cannot deliver.
+ */
+const PERK_FAQ = accredited()
+  ? [
+      {
+        q: "Does it cost more to book through LUXE?",
+        a: "No. You pay the hotel's public rate. Hotels pay us a commission from their side, the way they pay booking sites, so there's no booking fee for you.",
+      },
+      {
+        q: "What perks do I get?",
+        a: "At partner hotels: daily breakfast for two, a property credit (usually $100), an upgrade on arrival when available, and early check-in and late checkout when available. The exact package depends on the hotel, and your quote lists it.",
+      },
+      {
+        q: "Can you beat Expedia's price?",
+        a: "No, and neither can anyone else: hotels hold the public rate the same everywhere, so matching it is the honest answer. What we add is the amenity package, worth several hundred dollars on a five-night stay, and a person who handles the changes.",
+      },
+    ]
+  : [
+      {
+        q: "Does it cost more to book through LUXE?",
+        a: "No. You pay the hotel's public rate, never a marked-up one, and there's no booking fee. Hotels pay us a commission from their side, the way they pay booking sites.",
+      },
+      {
+        q: "What perks do I get?",
+        a: "Right now, none that we can promise, and we'd rather say so. Hotel amenity packages come from preferred-partner programs an advisor has to be affiliated with, and LUXE is working on that affiliation. Until it's in place what you get is the stay chosen and checked, and a person who answers. This page changes the day that changes.",
+      },
+      {
+        q: "Can you beat Expedia's price?",
+        a: "No, and be wary of anyone who says they can. Hotels hold the same public rate across every site, so the nightly number is the nightly number. Where we expect to be worth it is the choosing — which stay is actually worth the money for where you're going — and a person who picks up when a flight moves.",
+      },
+    ];
 export const FAQ = [
-  {
-    q: "Does it cost more to book through LUXE?",
-    a: "No. You pay the hotel's public rate or less. Hotels pay us a commission from their side, the way they pay booking sites, so there's no booking fee for you.",
-  },
-  {
-    q: "What perks do I get?",
-    a: "At partner hotels: daily breakfast for two, a property credit (usually $100), an upgrade on arrival when available, and early check-in and late checkout when available. The exact package depends on the hotel, and your quote lists it.",
-  },
-  {
-    q: "Can you beat Expedia's price?",
-    a: "Usually we match it, because hotels set the same public rate everywhere. What we add is the perks, which on a five-night stay are typically worth several hundred dollars, plus a person who handles changes. When we can get a lower rate, we do.",
-  },
+  ...PERK_FAQ,
   {
     q: "How fast will I hear back?",
     a: "Within one business day, with live availability and an all-in price. Nothing is booked or charged until you approve the quote.",
