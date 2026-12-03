@@ -33,6 +33,8 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
   const bySlug = new Map(cards.map((c) => [c.slug, c]));
 
   const [places, setPlaces] = useState<string[]>([]);
+  const [elsewhere, setElsewhere] = useState<string[]>([]);
+  const [elseDraft, setElseDraft] = useState("");
   const [when, setWhen] = useState("");
   const [nights, setNights] = useState(7);
   const [adults, setAdults] = useState(2);
@@ -70,6 +72,21 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
     setPlaces(uniq);
     setDraftFor(uniq[0] ?? "");
     if (d && bySlug.has(d)) setNights(bySlug.get(d)!.nights);
+    /* ?place= carries a search that matched nothing in the catalogue.
+       It arrives as whatever the traveler typed, so it is trimmed and
+       length-capped here and validated again on the server; if it
+       turns out to name a place we do cover, it joins the slugs
+       instead of being listed as somewhere we have never heard of. */
+    const place = (params.get("place") ?? "").trim().slice(0, 80);
+    if (place) {
+      const hit = cards.find((c) => c.name.toLowerCase() === place.toLowerCase());
+      if (hit) {
+        if (!uniq.includes(hit.slug)) setPlaces([...uniq, hit.slug].slice(0, 6));
+        setDraftFor((f) => f || hit.slug);
+      } else {
+        setElsewhere([place]);
+      }
+    }
     const stay = params.get("stay");
     if (stay) setNotes(`Interested in ${stay}.`);
     setOriginLocal(homeAirport);
@@ -114,6 +131,7 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
     e.preventDefault();
     const body = {
       destinations: places,
+      elsewhere,
       when,
       nights,
       adults,
@@ -170,6 +188,21 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
     );
   }
 
+  function addElsewhere() {
+    const v = elseDraft.trim().slice(0, 80);
+    if (!v) return;
+    /* Typing a place we do cover should select it, not file it as
+       somewhere unknown — the traveler cannot be expected to know
+       which side of the catalogue a name falls on. */
+    const hit = cards.find((c) => c.name.toLowerCase() === v.toLowerCase());
+    if (hit) {
+      if (!places.includes(hit.slug) && places.length < 6) setPlaces([...places, hit.slug]);
+    } else if (!elsewhere.some((x) => x.toLowerCase() === v.toLowerCase()) && elsewhere.length < 6) {
+      setElsewhere([...elsewhere, v]);
+    }
+    setElseDraft("");
+  }
+
   const err = (k: keyof InquiryErrors) =>
     errors[k] ? (
       <span className="err" id={`e-${k}`}>
@@ -181,11 +214,18 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
     <form onSubmit={submit} noValidate>
       <div className="panel">
         <h3>Where</h3>
-        <p className="muted" style={{ marginBottom: 12, fontSize: "0.92rem" }}>Pick up to six. Your saved places are already in.</p>
+        <p className="muted" style={{ marginBottom: 12, fontSize: "0.92rem" }}>
+          Pick up to six, or name anywhere else — we book beyond the places we write about. Your saved places are already in.
+        </p>
         <div className="chips" style={{ flexWrap: "wrap" }}>
           {places.map((s) => (
             <button type="button" key={s} className="chip" aria-pressed="true" onClick={() => setPlaces(places.filter((x) => x !== s))}>
               {bySlug.get(s)?.name} ✕
+            </button>
+          ))}
+          {elsewhere.map((s) => (
+            <button type="button" key={s} className="chip" aria-pressed="true" onClick={() => setElsewhere(elsewhere.filter((x) => x !== s))}>
+              {s} ✕
             </button>
           ))}
         </div>
@@ -211,6 +251,31 @@ export default function PlanForm({ cards }: { cards: CardData[] }) {
               <option key={c.slug} value={c.slug}>{c.name}, {c.country}</option>
             ))}
         </select>
+
+        {/* The catalogue is a reading list, not the limit of what can
+            be booked. Without this the funnel simply has no way to
+            accept "Lisbon", and a traveler who wants one is turned
+            away by a site that could have sold them the trip. */}
+        <label className="sr-only" htmlFor="f-elsewhere">Somewhere else</label>
+        <div style={{ display: "flex", gap: 8, marginTop: 10, maxWidth: 420 }}>
+          <input
+            id="f-elsewhere"
+            className="field"
+            style={{ flex: 1, minWidth: 0 }}
+            placeholder="Somewhere else? Name it"
+            value={elseDraft}
+            onChange={(e) => setElseDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addElsewhere();
+              }
+            }}
+          />
+          <button type="button" className="btn" onClick={addElsewhere} disabled={!elseDraft.trim()}>
+            Add
+          </button>
+        </div>
         {err("destinations")}
       </div>
 

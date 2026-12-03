@@ -19,8 +19,12 @@ export const dynamic = "force-dynamic";
 
 function lines(v: Inquiry): [string, string][] {
   const places = v.destinations.map((s) => getDestination(s)?.name ?? s).join(", ") || "Open to ideas";
+  /* Listed separately so the advisor sees at a glance that there is
+     no guide to lean on and the research starts from scratch. */
+  const off = v.elsewhere.join(", ");
   return [
     ["Places", places],
+    ...(off ? ([["Asked for (no guide yet)", off]] as [string, string][]) : []),
     ["When", v.when],
     ["Nights", String(v.nights)],
     ["Travelers", `${v.adults} adult${v.adults > 1 ? "s" : ""}${v.children ? `, ${v.children} child${v.children > 1 ? "ren" : ""}` : ""}`],
@@ -104,11 +108,17 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
-    console.info("[inquiry] delivery not configured; logged only", { places: value.destinations, when: value.when, email: value.email });
+    console.info("[inquiry] delivery not configured; logged only", {
+      places: value.destinations,
+      elsewhere: value.elsewhere,
+      when: value.when,
+      email: value.email,
+    });
     return NextResponse.json({ ok: true, delivered: false });
   }
 
-  const subjectPlaces = value.destinations.map((s) => getDestination(s)?.name ?? s).join(", ") || "Open to ideas";
+  const subjectPlaces =
+    [...value.destinations.map((s) => getDestination(s)?.name ?? s), ...value.elsewhere].join(", ") || "Open to ideas";
   try {
     const a = advisorEmail(value);
     await send(apiKey, {
