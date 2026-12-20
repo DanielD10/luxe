@@ -91,15 +91,9 @@ export function formatAhead(h: number): string {
 }
 
 /**
- * What the LUXE perks are worth, conservatively. Breakfast for two is
- * valued at $60 a day, the minimum a 2026 comparison of Virtuoso and
- * Amex FHR used; the property credit is $100 per stay.
+ * Partner amenities moved to lib/program.ts. They are not a constant:
+ * a hotel honours them because of who the booking came through, so
+ * they exist only while LUXE holds a preferred-partner affiliation,
+ * and the value is null until it does.
  */
-export const PERKS = {
-  breakfastPerDay: 60,
-  credit: 100,
-};
-
-export function perksValue(nights: number): number {
-  return PERKS.breakfastPerDay * nights + PERKS.credit;
-}
+export { program, accredited, perksValue, type Program } from "./program";

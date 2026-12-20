@@ -8,7 +8,8 @@ import { perksValue } from "@/lib/travel";
 type Result = {
   rate: null | { hotel: string; nightly: number | null; total: number | null; sources: { source: string; nightly: number }[] };
   nights: number;
-  perks: number;
+  /** null while LUXE holds no preferred-partner affiliation. */
+  perks: number | null;
 };
 
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
@@ -43,11 +44,20 @@ export default function PriceCheck({ slug, name, stays, nights: defaultNights }:
     return (
       <div className="panel">
         <h3>Our price promise</h3>
-        <p className="muted" style={{ marginBottom: 14 }}>
-          You pay the same public rate you&rsquo;d find on Expedia or the hotel&rsquo;s own site, or less. On top, at no extra cost:
-          breakfast for two every day, a $100 property credit, and an upgrade and late checkout when available. On a{" "}
-          {defaultNights}-night stay that&rsquo;s worth about <b style={{ color: "var(--sand)" }}>{money(perksValue(defaultNights))}</b>.
-        </p>
+        {perksValue(defaultNights) !== null ? (
+          <p className="muted" style={{ marginBottom: 14 }}>
+            You pay the same public rate you&rsquo;d find on Expedia or the hotel&rsquo;s own site. On top, at no extra cost: breakfast for
+            two every day, a $100 property credit, and an upgrade and late checkout when available. On a {defaultNights}-night stay
+            that&rsquo;s worth about <b style={{ color: "var(--sand)" }}>{money(perksValue(defaultNights)!)}</b>.
+          </p>
+        ) : (
+          <p className="muted" style={{ marginBottom: 14 }}>
+            You pay the same public rate you&rsquo;d find on Expedia or the hotel&rsquo;s own site — never a marked-up one. We&rsquo;re
+            working on the preferred-partner affiliation that lets an advisor add breakfast, a property credit and an upgrade to a
+            booking; until that&rsquo;s in place we won&rsquo;t promise it. What you get today is the stay chosen and checked, and a
+            person who answers.
+          </p>
+        )}
         <Link className="btn solid" href={quoteHref}>
           Get a quote for {name}
         </Link>
@@ -111,7 +121,7 @@ export default function PriceCheck({ slug, name, stays, nights: defaultNights }:
       {error ? <p className="notice bad" style={{ marginTop: 14 }}>{error}</p> : null}
       {out && !out.rate ? (
         <p className="notice" style={{ marginTop: 14 }}>
-          No public rate found for those dates. It may be sold out or not listed online. <Link href={quoteHref} style={{ color: "var(--sand)" }}>Ask us instead</Link>, we often have access to rooms that aren&rsquo;t online.
+          No public rate found for those dates. It may be sold out or not listed online. <Link href={quoteHref} style={{ color: "var(--sand)" }}>Ask us instead</Link> and we&rsquo;ll go to the property direct.
         </p>
       ) : null}
       {out?.rate ? (
@@ -136,9 +146,19 @@ export default function PriceCheck({ slug, name, stays, nights: defaultNights }:
           <div className="luxe">
             <p className="label">Book with LUXE</p>
             <p className="big">{nightly ? money(nightly) : "Same"}</p>
-            <p className="muted" style={{ fontSize: "0.86rem" }}>per night, or less, plus perks worth about</p>
-            <p style={{ fontSize: "1.3rem", color: "var(--sand)", marginTop: 4 }} className="num">+{money(out.perks)}</p>
-            <p className="muted" style={{ fontSize: "0.82rem", marginTop: 6 }}>Breakfast for two daily, $100 credit, upgrade and late checkout when available.</p>
+            {out.perks !== null ? (
+              <>
+                <p className="muted" style={{ fontSize: "0.86rem" }}>per night, plus perks worth about</p>
+                <p style={{ fontSize: "1.3rem", color: "var(--sand)", marginTop: 4 }} className="num">+{money(out.perks)}</p>
+                <p className="muted" style={{ fontSize: "0.82rem", marginTop: 6 }}>
+                  Breakfast for two daily, $100 credit, upgrade and late checkout when available.
+                </p>
+              </>
+            ) : (
+              <p className="muted" style={{ fontSize: "0.82rem", marginTop: 6 }}>
+                The same rate, booked for you — and the stay already vetted rather than ranked by whoever paid for the slot.
+              </p>
+            )}
             <Link className="btn solid" style={{ marginTop: 12 }} href={quoteHref}>
               Hold this with an advisor
             </Link>
