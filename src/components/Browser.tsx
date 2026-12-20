@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { CardData } from "@/lib/cards";
@@ -143,6 +144,21 @@ export default function Browser({ items, limit, syncUrl = true }: { items: CardD
           {shown.map((d, i) => (
             <DestinationCard key={d.slug} d={d} origin={origin} month={month} priority={i < 2 && !limit} />
           ))}
+        </div>
+      ) : q.trim() ? (
+        /* Someone typed a place and we have no guide for it. That is
+           not a failed search — it is a person telling us where they
+           want to go. An advisor can book anywhere, so the honest
+           answer is to take the trip, not to suggest they try a
+           different month. */
+        <div className="empty">
+          <p style={{ marginBottom: 4 }}>
+            No guide for &ldquo;{q.trim()}&rdquo; yet &mdash; we only write up places we&rsquo;ve checked ourselves.
+          </p>
+          <p style={{ marginBottom: 14 }}>We can still book it. Tell us your dates and we&rsquo;ll plan it properly.</p>
+          <Link className="btn solid" href={`/plan?place=${encodeURIComponent(q.trim().slice(0, 80))}`}>
+            Plan a trip to {q.trim()}
+          </Link>
         </div>
       ) : (
         <p className="empty">Nothing matches that yet. Try a different month or feeling, or ask LUXE.</p>

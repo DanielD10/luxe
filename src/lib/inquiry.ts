@@ -1,4 +1,4 @@
-import { getDestination } from "@/lib/destinations";
+import { getDestination, destinations } from "@/lib/destinations";
 
 /**
  * The trip request: one schema, used by the form for instant feedback
@@ -22,7 +22,18 @@ export const INTERESTS = [
 export const OCCASIONS = ["Just because", "Honeymoon", "Anniversary", "Birthday", "Family trip", "Friends' trip", "Proposal"] as const;
 
 export type Inquiry = {
+  /** Slugs from the curated list. */
   destinations: string[];
+  /**
+   * Places we have no guide for. An advisor can book any hotel on
+   * earth, so the catalogue is a reading list, not the limit of what
+   * can be sold — and a request for somewhere off it is an ordinary
+   * booking, not an edge case. Kept apart from the slugs above so the
+   * advisor email can tell "a place we write about" from "a place
+   * they asked for", and so the asks can be counted later: what
+   * people request is the only honest guide to what to research next.
+   */
+  elsewhere: string[];
   when: string;
   nights: number;
   adults: number;
@@ -57,6 +68,7 @@ export function validateInquiry(raw: unknown): { ok: boolean; errors: InquiryErr
       .map(String)
       .filter((s, i, a) => !!getDestination(s) && a.indexOf(s) === i)
       .slice(0, 6),
+    elsewhere: [],
     when: str(r.when, 80),
     nights: int(r.nights, 1, 60, 7),
     adults: int(r.adults, 1, 20, 2),
@@ -73,8 +85,30 @@ export function validateInquiry(raw: unknown): { ok: boolean; errors: InquiryErr
     consent: r.consent === true,
     company: str(r.company, 100),
   };
+  /*
+   * Free-text places, resolved after the slugs so a name we do cover
+   * is promoted rather than dropped. Dropping it silently loses the
+   * whole request: the traveler named a real place, every other
+   * field was fine, and the form answers "pick at least one place".
+   * A traveler cannot be expected to know which side of the
+   * catalogue a name falls on, so matching is by slug or by name,
+   * case-insensitively, and anything left over is somewhere we have
+   * no guide for.
+   */
+  for (const rawPlace of (Array.isArray(r.elsewhere) ? r.elsewhere : []).map((v) => str(v, 80))) {
+    if (!rawPlace) continue;
+    const low = rawPlace.toLowerCase();
+    const known = getDestination(rawPlace) ?? destinations.find((d) => d.name.toLowerCase() === low);
+    if (known) {
+      if (!value.destinations.includes(known.slug) && value.destinations.length < 6) value.destinations.push(known.slug);
+    } else if (!value.elsewhere.some((x) => x.toLowerCase() === low) && value.elsewhere.length < 6) {
+      value.elsewhere.push(rawPlace);
+    }
+  }
+
   const errors: InquiryErrors = {};
-  if (!value.destinations.length && !value.notes) errors.destinations = "Pick at least one place, or tell us what you have in mind.";
+  if (!value.destinations.length && !value.elsewhere.length && !value.notes)
+    errors.destinations = "Pick at least one place, name somewhere else, or tell us what you have in mind.";
   if (!value.when) errors.when = "Roughly when? A month is fine.";
   if (value.name.length < 2) errors.name = "Your name, please.";
   if (!EMAIL.test(value.email)) errors.email = "That email doesn't look right.";
